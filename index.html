@@ -9,221 +9,6 @@
   <link rel="apple-touch-icon" href="icon.jpg.JPG" />
   <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
-
-  <style>
-    :root {
-      --bg-color: #fff5f7;
-      --card-bg: #ffffff;
-      --text-color: #1f2937;
-      --text-muted: #6b7280;
-      --accent: #ec4899;
-      --shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
-    }
-
-    body.dark-mode {
-      --bg-color: #0f172a;
-      --card-bg: #1e293b;
-      --text-color: #f8fafc;
-      --text-muted: #94a3b8;
-      --shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
-    }
-
-    body.dark-mode .who-pill,
-    body.dark-mode .bg-picker-btn,
-    body.dark-mode .theme-toggle-btn {
-      background: #1e293b;
-      color: #f8fafc;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      min-height: 100vh;
-      background-color: var(--bg-color);
-      background-size: cover;
-      background-position: center;
-      background-attachment: fixed;
-      color: var(--text-color);
-      padding: 16px;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    .app {
-      max-width: 640px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-      background: var(--card-bg);
-      padding: 12px 16px;
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-
-    .brand img {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      object-fit: cover;
-    }
-
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .who-pill,
-    .bg-picker-btn,
-    .theme-toggle-btn,
-    button {
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      background: var(--card-bg);
-      color: var(--text-color);
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #ffffff;
-      border: none;
-      font-weight: 600;
-    }
-
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .tab-btn {
-      padding: 10px;
-      font-weight: 600;
-      border-radius: 14px;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: 20px;
-      padding: 16px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .photo-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 12px;
-    }
-
-    .photo-item {
-      background: rgba(148, 163, 184, 0.1);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .photo-item img {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      object-fit: cover;
-    }
-
-    .photo-meta {
-      padding: 8px 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .messages {
-      max-height: 360px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-right: 4px;
-    }
-
-    .msg {
-      padding: 10px 12px;
-      border-radius: 14px;
-      background: rgba(236, 72, 153, 0.12);
-      max-width: 85%;
-    }
-
-    .msg.mine {
-      align-self: flex-end;
-      background: var(--accent);
-      color: #ffffff;
-    }
-
-    .msg-author {
-      font-size: 0.72rem;
-      opacity: 0.75;
-      margin-bottom: 2px;
-    }
-
-    .chat-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    input[type="text"],
-    input[type="file"] {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      background: transparent;
-      color: var(--text-color);
-    }
-
-    .muted {
-      color: var(--text-muted);
-      font-size: 0.85rem;
-    }
-  </style>
 </head>
 <body>
   <div class="app">
@@ -237,7 +22,7 @@
         <button id="whoBtn" class="who-pill" type="button">Moi : Wael</button>
         <button id="bgBtn" class="bg-picker-btn" type="button">Fond</button>
         <input id="bgInput" type="file" accept="image/*" class="hidden" />
-        <button id="themeBtn" class="theme-toggle-btn" type="button">Mode sombre</button>
+        <button id="themeBtn" class="theme-toggle-btn" type="button">Mode clair</button>
       </div>
     </header>
 
@@ -247,12 +32,12 @@
     </div>
 
     <section id="photosSection" class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div class="section-head">
         <div>
           <h2>Album de la semaine</h2>
           <p id="weekLabel" class="muted"></p>
         </div>
-        <label class="bg-picker-btn" style="cursor:pointer;">
+        <label class="bg-picker-btn upload-label">
           + Ajouter une photo
           <input id="photoInput" type="file" accept="image/*" class="hidden" />
         </label>
@@ -286,7 +71,7 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // Remplace ces valeurs par ta configuration Firebase si tu veux la synchro entre vos deux téléphones
+    // Remplace par ta configuration Firebase
     const firebaseConfig = {
       apiKey: "TON_API_KEY",
       authDomain: "TON_PROJECT_ID.firebaseapp.com",
@@ -308,6 +93,8 @@
     if (localStorage.getItem("us_dark_mode") === "1") {
       document.body.classList.add("dark-mode");
       themeBtn.textContent = "Mode clair";
+    } else {
+      themeBtn.textContent = "Mode sombre";
     }
     themeBtn.addEventListener("click", () => {
       document.body.classList.toggle("dark-mode");
@@ -377,7 +164,7 @@
 
     function renderPhotos(items) {
       if (!items.length) {
-        photoGrid.innerHTML = `<p class="muted">Aucune photo pour cette semaine.</p>`;
+        photoGrid.innerHTML = `<p class="muted">Aucune photo chargée pour l'instant.</p>`;
         return;
       }
       photoGrid.innerHTML = items
@@ -396,95 +183,4 @@
     if (db) {
       const qPhotos = query(collection(db, "weeks", weekKey, "photos"), orderBy("createdAt", "desc"));
       onSnapshot(qPhotos, (snap) => {
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderPhotos(list);
-      });
-    } else {
-      renderPhotos(JSON.parse(localStorage.getItem(localPhotosKey) || "[]"));
-    }
-
-    photoInput.addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const photoObj = {
-          imageData: reader.result,
-          author: currentUser,
-          createdAt: Date.now()
-        };
-        if (db) {
-          await addDoc(collection(db, "weeks", weekKey, "photos"), {
-            ...photoObj,
-            createdAt: serverTimestamp()
-          });
-        } else {
-          const current = JSON.parse(localStorage.getItem(localPhotosKey) || "[]");
-          current.unshift(photoObj);
-          localStorage.setItem(localPhotosKey, JSON.stringify(current));
-          renderPhotos(current);
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-
-    const chatForm = document.getElementById("chatForm");
-    const chatInput = document.getElementById("chatInput");
-    const messagesList = document.getElementById("messagesList");
-    const localChatKey = "us_chat_messages";
-
-    function renderMessages(msgs) {
-      if (!msgs.length) {
-        messagesList.innerHTML = `<p class="muted">Aucun message pour l'instant.</p>`;
-        return;
-      }
-      messagesList.innerHTML = msgs
-        .map((m) => {
-          const isMine = m.author === currentUser;
-          return `
-            <div class="msg ${isMine ? "mine" : ""}">
-              <div class="msg-author">${m.author || ""}</div>
-              <div>${m.text}</div>
-            </div>`;
-        })
-        .join("");
-      messagesList.scrollTop = messagesList.scrollHeight;
-    }
-
-    if (db) {
-      const qChat = query(collection(db, "messages"), orderBy("createdAt", "asc"));
-      onSnapshot(qChat, (snap) => {
-        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-        renderMessages(list);
-      });
-    } else {
-      renderMessages(JSON.parse(localStorage.getItem(localChatKey) || "[]"));
-    }
-
-    chatForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = chatInput.value.trim();
-      if (!text) return;
-      chatInput.value = "";
-
-      const msgObj = {
-        text,
-        author: currentUser,
-        createdAt: Date.now()
-      };
-
-      if (db) {
-        await addDoc(collection(db, "messages"), {
-          ...msgObj,
-          createdAt: serverTimestamp()
-        });
-      } else {
-        const current = JSON.parse(localStorage.getItem(localChatKey) || "[]");
-        current.push(msgObj);
-        localStorage.setItem(localChatKey, JSON.stringify(current));
-        renderMessages(current);
-      }
-    });
-  </script>
-</body>
-</html>
+        const list = snap.docs.map((d) => ({ id:
