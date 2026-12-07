@@ -5,10 +5,347 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notre Rendez-vous du Dimanche</title>
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* Écran de choix avant d'entrer */
+    #welcome-gate {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(160deg, #fff5f7 0%, #f8f9fa 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 2000;
+    }
+
+    #welcome-gate.hidden {
+      display: none !important;
+    }
+
+    .welcome-card {
+      background: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 22px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.1);
+    }
+
+    .welcome-card h2 {
+      color: var(--primary);
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+    }
+
+    .welcome-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+
+    .welcome-choices {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .welcome-btn {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .welcome-btn:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .welcome-btn.secondary {
+      background: #ffe3e8;
+      color: #b5173b;
+    }
+
+    .welcome-btn.secondary:hover {
+      background: #ffd1da;
+    }
+
+    /* Barre d'actions dans l'en-tête */
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .who-pill {
+      background: #ffffff;
+      border: 1px solid #eceff1;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      color: var(--text-color);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .who-switch-btn {
+      border: none;
+      background: #ffe3e8;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .open-chat-page-btn {
+      position: relative;
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 16px rgba(255, 75, 110, 0.28);
+    }
+
+    .open-chat-page-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .unread-pill {
+      background: #111827;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Vue chat sur toute la page */
+    #chat-fullpage {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-color);
+      z-index: 1500;
+      display: none;
+      flex-direction: column;
+      max-width: 800px;
+      width: 100%;
+      margin: 0 auto;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+    }
+
+    #chat-fullpage.open {
+      display: flex;
+    }
+
+    .chat-page-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-page-title-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .chat-page-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .chat-page-subtitle {
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .chat-page-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chat-page-icon-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .chat-page-notif-bar {
+      background: #fff0f3;
+      color: #9f1239;
+      padding: 10px 18px;
+      font-size: 0.84rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid #ffd6de;
+    }
+
+    .chat-page-notif-bar.hidden {
+      display: none;
+    }
+
+    .chat-page-notif-btn {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #chat-page-messages {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fff9fa;
+    }
+
+    .chat-page-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    .chat-bubble {
+      max-width: 78%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 0.94rem;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .chat-bubble.mine {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-bubble.theirs {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text-color);
+      border: 1px solid #e5e7eb;
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble-meta {
+      display: block;
+      font-size: 0.72rem;
+      opacity: 0.75;
+      margin-bottom: 3px;
+    }
+
+    #chat-page-form {
+      display: flex;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+    }
+
+    #chat-page-input {
+      flex: 1;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+      color: var(--text-color);
+    }
+
+    #chat-page-input:focus {
+      border-color: var(--primary);
+    }
+
+    #chat-page-send {
+      border: none;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 0 20px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    #chat-page-send:hover {
+      background: var(--primary-hover);
+    }
+  </style>
 </head>
 <body>
 
+  <!-- Choix avant d'entrer sur le site -->
+  <div id="welcome-gate">
+    <div class="welcome-card">
+      <h2>Us ♡</h2>
+      <p>Choisis qui est sur cet appareil avant d'entrer :</p>
+      <div class="welcome-choices">
+        <button id="choose-p1-btn" type="button" class="welcome-btn" onclick="selectIdentity('partner1')"></button>
+        <button id="choose-p2-btn" type="button" class="welcome-btn secondary" onclick="selectIdentity('partner2')"></button>
+      </div>
+    </div>
+  </div>
+
   <header>
+    <div class="header-top">
+      <div class="who-pill">
+        <span>Connecté : <strong id="current-user-label">-</strong></span>
+        <button type="button" class="who-switch-btn" onclick="reopenIdentityGate()">Changer</button>
+      </div>
+      <button type="button" class="open-chat-page-btn" onclick="openChatPage()">
+        <span>💬 Chat</span>
+        <span id="header-unread-badge" class="unread-pill">0</span>
+      </button>
+    </div>
     <h1>Us ♡</h1>
     <p id="status-message">Chargement de la semaine...</p>
   </header>
@@ -18,17 +355,17 @@
       <h2>Votre contribution cette semaine</h2>
       <div class="upload-buttons">
         <label class="btn-upload Partner1">
-          📷 Photo de [Toi]
+          📷 Photo de <span class="label-p1">[Toi]</span>
           <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner1')">
         </label>
         <label class="btn-upload Partner2">
-          📷 Photo de [Elle]
+          📷 Photo de <span class="label-p2">[Elle]</span>
           <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner2')">
         </label>
       </div>
       <div class="status-tracker">
-        <span id="badge-p1" class="badge missing">[Toi] : En attente</span>
-        <span id="badge-p2" class="badge missing">[Elle] : En attente</span>
+        <span id="badge-p1" class="badge missing"><span class="label-p1">[Toi]</span> : En attente</span>
+        <span id="badge-p2" class="badge missing"><span class="label-p2">[Elle]</span> : En attente</span>
       </div>
     </section>
 
@@ -38,7 +375,7 @@
           <img id="img-p1" src="" alt="Photo 1" class="blurred hidden">
           <div id="overlay-p1" class="overlay">En attente de la photo...</div>
         </div>
-        <p class="card-label">Photo de [Toi]</p>
+        <p class="card-label">Photo de <span class="label-p1">[Toi]</span></p>
         <button id="delete-p1" class="btn-delete hidden" onclick="deletePhoto('partner1')">🗑️ Changer la photo</button>
       </div>
 
@@ -47,7 +384,7 @@
           <img id="img-p2" src="" alt="Photo 2" class="blurred hidden">
           <div id="overlay-p2" class="overlay">En attente de la photo...</div>
         </div>
-        <p class="card-label">Photo de [Elle]</p>
+        <p class="card-label">Photo de <span class="label-p2">[Elle]</span></p>
         <button id="delete-p2" class="btn-delete hidden" onclick="deletePhoto('partner2')">🗑️ Changer la photo</button>
       </div>
     </section>
@@ -60,6 +397,34 @@
     </section>
   </main>
 
+  <!-- Chat sur toute la page -->
+  <section id="chat-fullpage" aria-label="Chat sur toute la page">
+    <div class="chat-page-header">
+      <div class="chat-page-title-wrap">
+        <span class="chat-page-title">💬 Notre Chat ♡</span>
+        <span class="chat-page-subtitle">Tu parles en tant que <strong id="chat-active-name">-</strong></span>
+      </div>
+      <div class="chat-page-actions">
+        <button type="button" class="chat-page-icon-btn" title="Activer les notifications" onclick="requestChatNotifications()">🔔 Alertes</button>
+        <button type="button" class="chat-page-icon-btn" onclick="closeChatPage()">← Retour</button>
+      </div>
+    </div>
+
+    <div id="chat-page-notif-bar" class="chat-page-notif-bar">
+      <span>Activer les notifications pour être prévenu des nouveaux messages ?</span>
+      <button type="button" class="chat-page-notif-btn" onclick="requestChatNotifications()">Activer</button>
+    </div>
+
+    <div id="chat-page-messages">
+      <div class="chat-page-empty">Aucun message pour l'instant. Commence la discussion ♡</div>
+    </div>
+
+    <form id="chat-page-form" onsubmit="sendChatMessage(event)">
+      <input id="chat-page-input" type="text" placeholder="Écris ton message..." autocomplete="off" required>
+      <button id="chat-page-send" type="submit">Envoyer</button>
+    </form>
+  </section>
+
   <!-- Modal / Galerie Plein Écran -->
   <div id="photo-modal" class="modal hidden">
     <span class="modal-close" onclick="closeModal()">&times;</span>
@@ -71,44 +436,14 @@
     <button class="modal-nav next-btn" onclick="navigateGallery(1)">&#10095;</button>
   </div>
 
-  <!-- Bouton et fenêtre de chat -->
-  <button id="chat-toggle" type="button" aria-label="Ouvrir le chat" onclick="toggleChat()">
-    💬
-    <span id="chat-unread-badge">0</span>
-  </button>
-
-  <aside id="chat-box" aria-label="Chat privé">
-    <div class="chat-header">
-      <span class="chat-header-title">Notre Chat ♡</span>
-      <div class="chat-controls">
-        <select id="chat-role" class="chat-role-select" aria-label="Qui est connecté" onchange="changeChatRole()">
-          <option value="Toi">Toi</option>
-          <option value="Elle">Elle</option>
-        </select>
-        <button type="button" class="chat-icon-btn" title="Activer les notifications" onclick="requestChatNotifications()">🔔</button>
-        <button type="button" class="chat-icon-btn" title="Fermer" onclick="toggleChat()">✕</button>
-      </div>
-    </div>
-
-    <div id="chat-notif-banner" class="chat-notif-banner">
-      <span>Activer les alertes de messages ?</span>
-      <button type="button" class="chat-notif-btn" onclick="requestChatNotifications()">Activer</button>
-    </div>
-
-    <div id="chat-messages">
-      <div class="chat-empty">Aucun message pour l'instant. Dis-lui bonjour ♡</div>
-    </div>
-
-    <form id="chat-form" onsubmit="sendChatMessage(event)">
-      <input id="chat-input" type="text" placeholder="Écris un message..." autocomplete="off" required>
-      <button id="chat-send-btn" type="submit">Envoyer</button>
-    </form>
-  </aside>
-
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
   <script>
+    // Personnalise ici vos prénoms ou surnoms :
+    const PARTNER_1_NAME = "Wael";
+    const PARTNER_2_NAME = "Elle";
+
     const firebaseConfig = {
       apiKey: "AIzaSyDGgPS_9oem4QBBVDSNm6qWj1GHflgDQms",
       authDomain: "notre-album-b83dc.firebaseapp.com",
@@ -125,6 +460,44 @@
     // Pour le 2ème site, mettez "currentWeek_v2"
     const baseCollection = "currentWeek";
     const chatCollection = baseCollection + "_chat";
+
+    let currentPartnerKey = localStorage.getItem("us_selected_partner") || null;
+
+    function getCurrentUserName() {
+      if (currentPartnerKey === "partner1") return PARTNER_1_NAME;
+      if (currentPartnerKey === "partner2") return PARTNER_2_NAME;
+      return PARTNER_1_NAME;
+    }
+
+    function applyPartnerLabels() {
+      document.getElementById("choose-p1-btn").textContent = `Je suis ${PARTNER_1_NAME}`;
+      document.getElementById("choose-p2-btn").textContent = `Je suis ${PARTNER_2_NAME}`;
+
+      document.querySelectorAll(".label-p1").forEach((el) => { el.textContent = PARTNER_1_NAME; });
+      document.querySelectorAll(".label-p2").forEach((el) => { el.textContent = PARTNER_2_NAME; });
+
+      const activeName = getCurrentUserName();
+      document.getElementById("current-user-label").textContent = activeName;
+      document.getElementById("chat-active-name").textContent = activeName;
+    }
+
+    function selectIdentity(partnerKey) {
+      currentPartnerKey = partnerKey;
+      localStorage.setItem("us_selected_partner", partnerKey);
+      applyPartnerLabels();
+      document.getElementById("welcome-gate").classList.add("hidden");
+      updateUI();
+      renderChatMessages(cachedChatDocs);
+    }
+
+    function reopenIdentityGate() {
+      document.getElementById("welcome-gate").classList.remove("hidden");
+    }
+
+    applyPartnerLabels();
+    if (currentPartnerKey === "partner1" || currentPartnerKey === "partner2") {
+      document.getElementById("welcome-gate").classList.add("hidden");
+    }
 
     // Fonction pour obtenir la clé unique de la semaine en cours (ex: "2026-W36")
     function getWeekDocId() {
@@ -172,8 +545,8 @@
           const data = doc.data();
           const dateStr = data.date || "Souvenir";
 
-          if (data.partner1) galleryList.push({ src: data.partner1, caption: `[Toi] - ${dateStr}` });
-          if (data.partner2) galleryList.push({ src: data.partner2, caption: `[Elle] - ${dateStr}` });
+          if (data.partner1) galleryList.push({ src: data.partner1, caption: `${PARTNER_1_NAME} - ${dateStr}` });
+          if (data.partner2) galleryList.push({ src: data.partner2, caption: `${PARTNER_2_NAME} - ${dateStr}` });
 
           const item = document.createElement('div');
           item.className = 'album-item-compact';
@@ -263,10 +636,10 @@
       const deleteP2 = document.getElementById('delete-p2');
       const statusMsg = document.getElementById('status-message');
 
-      badgeP1.textContent = p1Image ? "[Toi] : Photo envoyée !" : "[Toi] : En attente";
+      badgeP1.textContent = p1Image ? `${PARTNER_1_NAME} : Photo envoyée !` : `${PARTNER_1_NAME} : En attente`;
       badgeP1.className = `badge ${p1Image ? 'ready' : 'missing'}`;
       
-      badgeP2.textContent = p2Image ? "[Elle] : Photo envoyée !" : "[Elle] : En attente";
+      badgeP2.textContent = p2Image ? `${PARTNER_2_NAME} : Photo envoyée !` : `${PARTNER_2_NAME} : En attente`;
       badgeP2.className = `badge ${p2Image ? 'ready' : 'missing'}`;
 
       if (p1Image) { imgP1.src = p1Image; imgP1.classList.remove('hidden'); deleteP1.classList.remove('hidden'); }
@@ -360,56 +733,55 @@
       if (touchEndX > touchStartX + 50) navigateGallery(-1);
     });
 
-    /* ================= CHAT & NOTIFICATIONS ================= */
-    const chatBox = document.getElementById('chat-box');
-    const chatRoleSelect = document.getElementById('chat-role');
-    const chatMessagesEl = document.getElementById('chat-messages');
-    const chatUnreadBadge = document.getElementById('chat-unread-badge');
-    const chatNotifBanner = document.getElementById('chat-notif-banner');
+    /* ================= CHAT PLEINE PAGE & NOTIFICATIONS ================= */
+    const chatFullpage = document.getElementById('chat-fullpage');
+    const chatMessagesEl = document.getElementById('chat-page-messages');
+    const unreadBadgeEl = document.getElementById('header-unread-badge');
+    const notifBarEl = document.getElementById('chat-page-notif-bar');
 
-    let chatOpen = false;
-    let unreadCount = 0;
+    let isChatPageOpen = false;
+    let unreadMessagesCount = 0;
     let chatInitialLoad = true;
     let knownMessageIds = new Set();
+    let cachedChatDocs = [];
 
-    const savedRole = localStorage.getItem('us_chat_role') || 'Toi';
-    chatRoleSelect.value = savedRole;
-
-    function updateNotifBannerVisibility() {
+    function updateNotifBar() {
       if (!('Notification' in window) || Notification.permission === 'granted') {
-        chatNotifBanner.classList.add('hidden');
+        notifBarEl.classList.add('hidden');
       } else {
-        chatNotifBanner.classList.remove('hidden');
+        notifBarEl.classList.remove('hidden');
       }
     }
-    updateNotifBannerVisibility();
-
-    function changeChatRole() {
-      localStorage.setItem('us_chat_role', chatRoleSelect.value);
-      renderChatMessages(cachedChatDocs);
-    }
-
-    function toggleChat() {
-      chatOpen = !chatOpen;
-      chatBox.classList.toggle('open', chatOpen);
-      if (chatOpen) {
-        unreadCount = 0;
-        updateUnreadBadge();
-        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
-        document.getElementById('chat-input').focus();
-      }
-    }
+    updateNotifBar();
 
     function updateUnreadBadge() {
-      if (unreadCount > 0) {
-        chatUnreadBadge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
-        chatUnreadBadge.style.display = 'flex';
+      if (unreadMessagesCount > 0) {
+        unreadBadgeEl.textContent = unreadMessagesCount > 9 ? '9+' : String(unreadMessagesCount);
+        unreadBadgeEl.style.display = 'inline-flex';
       } else {
-        chatUnreadBadge.style.display = 'none';
+        unreadBadgeEl.style.display = 'none';
       }
     }
 
-    function playNotificationSound() {
+    function openChatPage() {
+      if (!currentPartnerKey) {
+        reopenIdentityGate();
+        return;
+      }
+      isChatPageOpen = true;
+      chatFullpage.classList.add('open');
+      unreadMessagesCount = 0;
+      updateUnreadBadge();
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      document.getElementById('chat-page-input').focus();
+    }
+
+    function closeChatPage() {
+      isChatPageOpen = false;
+      chatFullpage.classList.remove('open');
+    }
+
+    function playAlertSound() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -433,63 +805,67 @@
         return;
       }
       const permission = await Notification.requestPermission();
-      updateNotifBannerVisibility();
+      updateNotifBar();
       if (permission === 'granted') {
         new Notification("Us ♡", { body: "Les alertes de messages sont activées !" });
       }
     }
 
-    function triggerIncomingAlert(sender, text) {
-      playNotificationSound();
-      if (!chatOpen) {
-        unreadCount += 1;
+    function triggerIncomingAlert(senderName, text) {
+      playAlertSound();
+      if (!isChatPageOpen) {
+        unreadMessagesCount += 1;
         updateUnreadBadge();
       }
-      if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !chatOpen)) {
-        new Notification(`Nouveau message de ${sender}`, { body: text });
+      if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !isChatPageOpen)) {
+        new Notification(`Message de ${senderName}`, { body: text });
       }
     }
 
     async function sendChatMessage(event) {
       event.preventDefault();
-      const input = document.getElementById('chat-input');
+      if (!currentPartnerKey) {
+        reopenIdentityGate();
+        return;
+      }
+      const input = document.getElementById('chat-page-input');
       const text = input.value.trim();
       if (!text) return;
 
-      const sender = chatRoleSelect.value;
       input.value = "";
-
       await db.collection(chatCollection).add({
-        sender,
+        senderKey: currentPartnerKey,
+        senderName: getCurrentUserName(),
         text,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
     }
 
-    let cachedChatDocs = [];
-
     function renderChatMessages(docs) {
-      const me = chatRoleSelect.value;
       chatMessagesEl.innerHTML = "";
 
       if (!docs || docs.length === 0) {
-        chatMessagesEl.innerHTML = '<div class="chat-empty">Aucun message pour l\'instant. Dis-lui bonjour ♡</div>';
+        chatMessagesEl.innerHTML = '<div class="chat-page-empty">Aucun message pour l\'instant. Commence la discussion ♡</div>';
         return;
       }
 
       docs.forEach((doc) => {
         const data = doc.data();
-        const isMine = data.sender === me;
+        const isMine = data.senderKey === currentPartnerKey;
+        const displayName = data.senderKey === "partner1"
+          ? PARTNER_1_NAME
+          : (data.senderKey === "partner2" ? PARTNER_2_NAME : (data.senderName || "Partenaire"));
+
         const bubble = document.createElement('div');
-        bubble.className = `chat-msg ${isMine ? 'mine' : 'theirs'}`;
+        bubble.className = `chat-bubble ${isMine ? 'mine' : 'theirs'}`;
 
         const timeText = data.createdAt && data.createdAt.toDate
           ? data.createdAt.toDate().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
           : '';
 
         const meta = document.createElement('span');
-        meta.className = 'chat-meta';
-        meta.textContent = timeText ? `${data.sender} • ${timeText}` : data.sender;
+        meta.className = 'chat-bubble-meta';
+        meta.textContent = timeText ? `${displayName} • ${timeText}` : displayName;
 
         const body = document.createElement('span');
         body.textContent = data.text || '';
@@ -506,14 +882,14 @@
       .orderBy('createdAt', 'asc')
       .onSnapshot((snapshot) => {
         cachedChatDocs = snapshot.docs;
-        const me = chatRoleSelect.value;
 
         if (!chatInitialLoad) {
           snapshot.docChanges().forEach((change) => {
             if (change.type === 'added' && !knownMessageIds.has(change.doc.id)) {
               const msg = change.doc.data();
-              if (msg.sender && msg.sender !== me) {
-                triggerIncomingAlert(msg.sender, msg.text || '');
+              if (msg.senderKey && msg.senderKey !== currentPartnerKey) {
+                const senderLabel = msg.senderKey === "partner1" ? PARTNER_1_NAME : PARTNER_2_NAME;
+                triggerIncomingAlert(senderLabel, msg.text || '');
               }
             }
           });
