@@ -5,185 +5,524 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Notre Rendez-vous du Dimanche</title>
   <link rel="stylesheet" href="style.css">
-  <style>
-    /* Styles du chat intégré */
-    #chat-toggle {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      border: none;
-      background: #ff4d6d;
-      color: #fff;
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 77, 109, 0.35);
-      z-index: 950;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+</head>
+<body>
+
+  <header>
+    <h1>Us ♡</h1>
+    <p id="status-message">Chargement de la semaine...</p>
+  </header>
+
+  <main>
+    <section class="upload-section">
+      <h2>Votre contribution cette semaine</h2>
+      <div class="upload-buttons">
+        <label class="btn-upload Partner1">
+          📷 Photo de [Toi]
+          <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner1')">
+        </label>
+        <label class="btn-upload Partner2">
+          📷 Photo de [Elle]
+          <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner2')">
+        </label>
+      </div>
+      <div class="status-tracker">
+        <span id="badge-p1" class="badge missing">[Toi] : En attente</span>
+        <span id="badge-p2" class="badge missing">[Elle] : En attente</span>
+      </div>
+    </section>
+
+    <section class="photos-grid">
+      <div class="card">
+        <div class="image-container" onclick="openCurrentPhoto('img-p1')">
+          <img id="img-p1" src="" alt="Photo 1" class="blurred hidden">
+          <div id="overlay-p1" class="overlay">En attente de la photo...</div>
+        </div>
+        <p class="card-label">Photo de [Toi]</p>
+        <button id="delete-p1" class="btn-delete hidden" onclick="deletePhoto('partner1')">🗑️ Changer la photo</button>
+      </div>
+
+      <div class="card">
+        <div class="image-container" onclick="openCurrentPhoto('img-p2')">
+          <img id="img-p2" src="" alt="Photo 2" class="blurred hidden">
+          <div id="overlay-p2" class="overlay">En attente de la photo...</div>
+        </div>
+        <p class="card-label">Photo de [Elle]</p>
+        <button id="delete-p2" class="btn-delete hidden" onclick="deletePhoto('partner2')">🗑️ Changer la photo</button>
+      </div>
+    </section>
+
+    <section class="album-section">
+      <h2>📖 Notre Album Souvenir</h2>
+      <p class="album-subtitle">Toutes vos photos débloquées au fil des semaines</p>
+      <div id="album-grid" class="album-grid-compact"></div>
+      <p id="empty-album-msg" class="empty-msg">Aucun souvenir archivé pour l'instant.</p>
+    </section>
+  </main>
+
+  <!-- Modal / Galerie Plein Écran -->
+  <div id="photo-modal" class="modal hidden">
+    <span class="modal-close" onclick="closeModal()">&times;</span>
+    <button class="modal-nav prev-btn" onclick="navigateGallery(-1)">&#10094;</button>
+    <div class="modal-content">
+      <img id="modal-img" src="" alt="Photo en plein écran">
+      <p id="modal-caption" class="modal-caption"></p>
+    </div>
+    <button class="modal-nav next-btn" onclick="navigateGallery(1)">&#10095;</button>
+  </div>
+
+  <!-- Bouton et fenêtre de chat -->
+  <button id="chat-toggle" type="button" aria-label="Ouvrir le chat" onclick="toggleChat()">
+    💬
+    <span id="chat-unread-badge">0</span>
+  </button>
+
+  <aside id="chat-box" aria-label="Chat privé">
+    <div class="chat-header">
+      <span class="chat-header-title">Notre Chat ♡</span>
+      <div class="chat-controls">
+        <select id="chat-role" class="chat-role-select" aria-label="Qui est connecté" onchange="changeChatRole()">
+          <option value="Toi">Toi</option>
+          <option value="Elle">Elle</option>
+        </select>
+        <button type="button" class="chat-icon-btn" title="Activer les notifications" onclick="requestChatNotifications()">🔔</button>
+        <button type="button" class="chat-icon-btn" title="Fermer" onclick="toggleChat()">✕</button>
+      </div>
+    </div>
+
+    <div id="chat-notif-banner" class="chat-notif-banner">
+      <span>Activer les alertes de messages ?</span>
+      <button type="button" class="chat-notif-btn" onclick="requestChatNotifications()">Activer</button>
+    </div>
+
+    <div id="chat-messages">
+      <div class="chat-empty">Aucun message pour l'instant. Dis-lui bonjour ♡</div>
+    </div>
+
+    <form id="chat-form" onsubmit="sendChatMessage(event)">
+      <input id="chat-input" type="text" placeholder="Écris un message..." autocomplete="off" required>
+      <button id="chat-send-btn" type="submit">Envoyer</button>
+    </form>
+  </aside>
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDGgPS_9oem4QBBVDSNm6qWj1GHflgDQms",
+      authDomain: "notre-album-b83dc.firebaseapp.com",
+      projectId: "notre-album-b83dc",
+      storageBucket: "notre-album-b83dc.firebasestorage.app",
+      messagingSenderId: "960206090389",
+      appId: "1:960206090389:web:de68d3856f2bac726fab9c",
+      measurementId: "G-7DLR79XYRS"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    // Pour le 2ème site, mettez "currentWeek_v2"
+    const baseCollection = "currentWeek";
+    const chatCollection = baseCollection + "_chat";
+
+    // Fonction pour obtenir la clé unique de la semaine en cours (ex: "2026-W36")
+    function getWeekDocId() {
+      const now = new Date();
+      const startOfYear = new Date(now.getFullYear(), 0, 1);
+      const pastDaysOfYear = (now - startOfYear) / 86400000;
+      const weekNum = Math.ceil((pastDaysOfYear + startOfYear.getDay() + 1) / 7);
+      return `${now.getFullYear()}-W${weekNum}`;
     }
 
-    #chat-unread-badge {
-      position: absolute;
-      top: -3px;
-      right: -3px;
-      background: #111827;
-      color: #fff;
-      font-size: 11px;
-      font-weight: 700;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
-      border-radius: 999px;
-      display: none;
-      align-items: center;
-      justify-content: center;
+    const currentWeekId = getWeekDocId();
+
+    let p1Image = null;
+    let p2Image = null;
+    let isRevealed = false;
+
+    let galleryList = [];
+    let currentGalleryIndex = 0;
+
+    // Écoute automatique de la semaine actuelle
+    db.collection(baseCollection).doc(currentWeekId).onSnapshot((doc) => {
+      if (doc.exists) {
+        const data = doc.data();
+        p1Image = data.partner1 || null;
+        p2Image = data.partner2 || null;
+      } else {
+        p1Image = null;
+        p2Image = null;
+      }
+      updateUI();
+    });
+
+    // Écoute de l'album de souvenirs
+    db.collection(baseCollection + "_album").orderBy("timestamp", "desc").onSnapshot((snapshot) => {
+      const albumGrid = document.getElementById('album-grid');
+      const emptyMsg = document.getElementById('empty-album-msg');
+      albumGrid.innerHTML = "";
+      galleryList = [];
+
+      if (snapshot.empty) {
+        emptyMsg.classList.remove('hidden');
+      } else {
+        emptyMsg.classList.add('hidden');
+        snapshot.forEach((doc) => {
+          const data = doc.data();
+          const dateStr = data.date || "Souvenir";
+
+          if (data.partner1) galleryList.push({ src: data.partner1, caption: `[Toi] - ${dateStr}` });
+          if (data.partner2) galleryList.push({ src: data.partner2, caption: `[Elle] - ${dateStr}` });
+
+          const item = document.createElement('div');
+          item.className = 'album-item-compact';
+          item.innerHTML = `
+            <div class="album-pair-compact">
+              <img src="${data.partner1}" onclick="openGalleryBySrc('${data.partner1}')" alt="Photo 1">
+              <img src="${data.partner2}" onclick="openGalleryBySrc('${data.partner2}')" alt="Photo 2">
+            </div>
+            <p class="album-date-compact">${dateStr}</p>
+          `;
+          albumGrid.appendChild(item);
+        });
+      }
+    });
+
+    function compressAndUpload(file, partner) {
+      document.getElementById('status-message').textContent = "⏳ Compression et envoi...";
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = function(event) {
+        const img = new Image();
+        img.src = event.target.result;
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          const scaleFactor = MAX_WIDTH / img.width;
+          if (img.width > MAX_WIDTH) {
+            canvas.width = MAX_WIDTH;
+            canvas.height = img.height * scaleFactor;
+          } else {
+            canvas.width = img.width;
+            canvas.height = img.height;
+          }
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const base64Image = canvas.toDataURL('image/jpeg', 0.7);
+
+          db.collection(baseCollection).doc(currentWeekId).set({
+            [partner]: base64Image
+          }, { merge: true }).then(() => {
+            document.getElementById('status-message').textContent = "Photo envoyée !";
+          });
+        };
+      };
     }
 
-    #chat-box {
-      display: none;
-      position: fixed;
-      bottom: 88px;
-      right: 20px;
-      width: 330px;
-      max-width: calc(100vw - 32px);
-      height: 430px;
-      max-height: calc(100vh - 120px);
-      background: #fff;
-      border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
-      flex-direction: column;
-      overflow: hidden;
-      z-index: 1000;
-      border: 1px solid #f1f5f9;
+    function uploadPhoto(event, partner) {
+      const file = event.target.files[0];
+      if (!file) return;
+      compressAndUpload(file, partner);
     }
 
-    #chat-box.open {
-      display: flex;
+    async function deletePhoto(partner) {
+      if (confirm("Voulez-vous supprimer cette photo ?")) {
+        await db.collection(baseCollection).doc(currentWeekId).set({
+          [partner]: firebase.firestore.FieldValue.delete()
+        }, { merge: true });
+      }
     }
 
-    .chat-header {
-      background: #ff4d6d;
-      color: #fff;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+    async function saveToAlbum() {
+      const todayStr = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+      const albumDocRef = db.collection(baseCollection + "_album").doc(currentWeekId);
+
+      const docSnap = await albumDocRef.get();
+      if (!docSnap.exists && p1Image && p2Image) {
+        await albumDocRef.set({
+          partner1: p1Image,
+          partner2: p2Image,
+          date: todayStr,
+          timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        });
+      }
     }
 
-    .chat-header-title {
-      font-weight: 700;
-      font-size: 15px;
+    function updateUI() {
+      const today = new Date();
+      const isSunday = (today.getDay() === 0);
+
+      const imgP1 = document.getElementById('img-p1');
+      const imgP2 = document.getElementById('img-p2');
+      const overlayP1 = document.getElementById('overlay-p1');
+      const overlayP2 = document.getElementById('overlay-p2');
+      const badgeP1 = document.getElementById('badge-p1');
+      const badgeP2 = document.getElementById('badge-p2');
+      const deleteP1 = document.getElementById('delete-p1');
+      const deleteP2 = document.getElementById('delete-p2');
+      const statusMsg = document.getElementById('status-message');
+
+      badgeP1.textContent = p1Image ? "[Toi] : Photo envoyée !" : "[Toi] : En attente";
+      badgeP1.className = `badge ${p1Image ? 'ready' : 'missing'}`;
+      
+      badgeP2.textContent = p2Image ? "[Elle] : Photo envoyée !" : "[Elle] : En attente";
+      badgeP2.className = `badge ${p2Image ? 'ready' : 'missing'}`;
+
+      if (p1Image) { imgP1.src = p1Image; imgP1.classList.remove('hidden'); deleteP1.classList.remove('hidden'); }
+      else { imgP1.classList.add('hidden'); deleteP1.classList.add('hidden'); }
+
+      if (p2Image) { imgP2.src = p2Image; imgP2.classList.remove('hidden'); deleteP2.classList.remove('hidden'); }
+      else { imgP2.classList.add('hidden'); deleteP2.classList.add('hidden'); }
+
+      const bothUploaded = p1Image && p2Image;
+
+      if (bothUploaded && isSunday) {
+        isRevealed = true;
+        imgP1.classList.remove('blurred');
+        imgP2.classList.remove('blurred');
+        overlayP1.style.display = 'none';
+        overlayP2.style.display = 'none';
+        statusMsg.textContent = "✨ Bon dimanche ! Vos deux photos sont enfin révélées.";
+        
+        saveToAlbum();
+      } else {
+        isRevealed = false;
+        imgP1.classList.add('blurred');
+        imgP2.classList.add('blurred');
+        overlayP1.style.display = 'flex';
+        overlayP2.style.display = 'flex';
+
+        if (!bothUploaded) {
+          statusMsg.textContent = "🔒 Envoyez TOUS LES DEUX votre photo pour débloquer !";
+          overlayP1.textContent = p1Image ? "🔒 En attente de la seconde photo..." : "📷 Importez votre photo";
+          overlayP2.textContent = p2Image ? "🔒 En attente de la seconde photo..." : "📷 Importez votre photo";
+        } else {
+          const daysLeft = 7 - today.getDay();
+          statusMsg.textContent = `🔒 Vos deux photos sont prêtes ! Rendez-vous dimanche. (${daysLeft}j restant(s))`;
+          overlayP1.textContent = "🔒 Se débloque dimanche";
+          overlayP2.textContent = "🔒 Se débloque dimanche";
+        }
+      }
     }
 
-    .chat-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    function openCurrentPhoto(imgId) {
+      if (!isRevealed) return;
+      openGalleryBySrc(document.getElementById(imgId).src);
     }
 
-    .chat-role-select {
-      background: rgba(255, 255, 255, 0.22);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 8px;
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      outline: none;
+    function openGalleryBySrc(src) {
+      if (!src) return;
+      const index = galleryList.findIndex(item => item.src === src);
+      if (index !== -1) {
+        currentGalleryIndex = index;
+      } else {
+        galleryList.unshift({ src: src, caption: "Cette semaine" });
+        currentGalleryIndex = 0;
+      }
+      showModalImage();
+      document.getElementById('photo-modal').classList.remove('hidden');
     }
 
-    .chat-role-select option {
-      color: #111827;
-      background: #fff;
+    function showModalImage() {
+      if (galleryList.length === 0) return;
+      const current = galleryList[currentGalleryIndex];
+      document.getElementById('modal-img').src = current.src;
+      document.getElementById('modal-caption').textContent = current.caption || "";
     }
 
-    .chat-icon-btn {
-      background: rgba(255, 255, 255, 0.18);
-      border: none;
-      color: #fff;
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    function navigateGallery(direction) {
+      if (galleryList.length === 0) return;
+      currentGalleryIndex += direction;
+      if (currentGalleryIndex < 0) {
+        currentGalleryIndex = galleryList.length - 1;
+      } else if (currentGalleryIndex >= galleryList.length) {
+        currentGalleryIndex = 0;
+      }
+      showModalImage();
     }
 
-    .chat-notif-banner {
-      background: #fff0f3;
-      color: #9f1239;
-      font-size: 12px;
-      padding: 8px 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid #ffe4e6;
+    function closeModal() {
+      document.getElementById('photo-modal').classList.add('hidden');
     }
 
-    .chat-notif-banner.hidden {
-      display: none;
+    let touchStartX = 0;
+    let touchEndX = 0;
+    const modal = document.getElementById('photo-modal');
+
+    modal.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    });
+
+    modal.addEventListener('touchend', (e) => {
+      touchEndX = e.changedTouches[0].screenX;
+      if (touchEndX < touchStartX - 50) navigateGallery(1);
+      if (touchEndX > touchStartX + 50) navigateGallery(-1);
+    });
+
+    /* ================= CHAT & NOTIFICATIONS ================= */
+    const chatBox = document.getElementById('chat-box');
+    const chatRoleSelect = document.getElementById('chat-role');
+    const chatMessagesEl = document.getElementById('chat-messages');
+    const chatUnreadBadge = document.getElementById('chat-unread-badge');
+    const chatNotifBanner = document.getElementById('chat-notif-banner');
+
+    let chatOpen = false;
+    let unreadCount = 0;
+    let chatInitialLoad = true;
+    let knownMessageIds = new Set();
+
+    const savedRole = localStorage.getItem('us_chat_role') || 'Toi';
+    chatRoleSelect.value = savedRole;
+
+    function updateNotifBannerVisibility() {
+      if (!('Notification' in window) || Notification.permission === 'granted') {
+        chatNotifBanner.classList.add('hidden');
+      } else {
+        chatNotifBanner.classList.remove('hidden');
+      }
+    }
+    updateNotifBannerVisibility();
+
+    function changeChatRole() {
+      localStorage.setItem('us_chat_role', chatRoleSelect.value);
+      renderChatMessages(cachedChatDocs);
     }
 
-    .chat-notif-btn {
-      background: #ff4d6d;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+    function toggleChat() {
+      chatOpen = !chatOpen;
+      chatBox.classList.toggle('open', chatOpen);
+      if (chatOpen) {
+        unreadCount = 0;
+        updateUnreadBadge();
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+        document.getElementById('chat-input').focus();
+      }
     }
 
-    #chat-messages {
-      flex: 1;
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      background: #fff9fa;
+    function updateUnreadBadge() {
+      if (unreadCount > 0) {
+        chatUnreadBadge.textContent = unreadCount > 9 ? '9+' : String(unreadCount);
+        chatUnreadBadge.style.display = 'flex';
+      } else {
+        chatUnreadBadge.style.display = 'none';
+      }
     }
 
-    .chat-empty {
-      margin: auto;
-      text-align: center;
-      color: #94a3b8;
-      font-size: 13px;
+    function playNotificationSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.22);
+      } catch (_) {}
     }
 
-    .chat-msg {
-      max-width: 80%;
-      padding: 8px 12px;
-      border-radius: 14px;
-      font-size: 13.5px;
-      line-height: 1.35;
-      word-break: break-word;
+    async function requestChatNotifications() {
+      if (!('Notification' in window)) {
+        alert("Les notifications ne sont pas supportées sur ce navigateur.");
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      updateNotifBannerVisibility();
+      if (permission === 'granted') {
+        new Notification("Us ♡", { body: "Les alertes de messages sont activées !" });
+      }
     }
 
-    .chat-msg.mine {
-      align-self: flex-end;
-      background: #ff4d6d;
-      color: #fff;
-      border-bottom-right-radius: 4px;
+    function triggerIncomingAlert(sender, text) {
+      playNotificationSound();
+      if (!chatOpen) {
+        unreadCount += 1;
+        updateUnreadBadge();
+      }
+      if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !chatOpen)) {
+        new Notification(`Nouveau message de ${sender}`, { body: text });
+      }
     }
 
-    .chat-msg.theirs {
-      align-self: flex-start;
-      background: #f1f5f9;
-      color: #0f172a;
-      border-bottom-left-radius: 4px;
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const sender = chatRoleSelect.value;
+      input.value = "";
+
+      await db.collection(chatCollection).add({
+        sender,
+        text,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
     }
 
-    .chat-meta {
-      font-size: 10.
+    let cachedChatDocs = [];
+
+    function renderChatMessages(docs) {
+      const me = chatRoleSelect.value;
+      chatMessagesEl.innerHTML = "";
+
+      if (!docs || docs.length === 0) {
+        chatMessagesEl.innerHTML = '<div class="chat-empty">Aucun message pour l\'instant. Dis-lui bonjour ♡</div>';
+        return;
+      }
+
+      docs.forEach((doc) => {
+        const data = doc.data();
+        const isMine = data.sender === me;
+        const bubble = document.createElement('div');
+        bubble.className = `chat-msg ${isMine ? 'mine' : 'theirs'}`;
+
+        const timeText = data.createdAt && data.createdAt.toDate
+          ? data.createdAt.toDate().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+          : '';
+
+        const meta = document.createElement('span');
+        meta.className = 'chat-meta';
+        meta.textContent = timeText ? `${data.sender} • ${timeText}` : data.sender;
+
+        const body = document.createElement('span');
+        body.textContent = data.text || '';
+
+        bubble.appendChild(meta);
+        bubble.appendChild(body);
+        chatMessagesEl.appendChild(bubble);
+      });
+
+      chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+    }
+
+    db.collection(chatCollection)
+      .orderBy('createdAt', 'asc')
+      .onSnapshot((snapshot) => {
+        cachedChatDocs = snapshot.docs;
+        const me = chatRoleSelect.value;
+
+        if (!chatInitialLoad) {
+          snapshot.docChanges().forEach((change) => {
+            if (change.type === 'added' && !knownMessageIds.has(change.doc.id)) {
+              const msg = change.doc.data();
+              if (msg.sender && msg.sender !== me) {
+                triggerIncomingAlert(msg.sender, msg.text || '');
+              }
+            }
+          });
+        }
+
+        knownMessageIds = new Set(snapshot.docs.map((d) => d.id));
+        renderChatMessages(cachedChatDocs);
+        chatInitialLoad = false;
+      });
+  </script>
+</body>
+</html>
