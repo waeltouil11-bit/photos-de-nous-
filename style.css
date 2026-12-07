@@ -19,7 +19,7 @@
 body {
   background-color: var(--bg-color);
   color: var(--text-color);
-  padding: 20px 15px;
+  padding: 20px 15px 90px;
   max-width: 600px;
   margin: 0 auto;
 }
@@ -311,6 +311,224 @@ header h1 {
 
 .next-btn {
   right: 15px;
+}
+
+/* --- Chat & Notifications --- */
+#chat-toggle {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(255, 75, 110, 0.35);
+  z-index: 950;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#chat-toggle:hover {
+  background: var(--primary-hover);
+  transform: scale(1.04);
+}
+
+#chat-unread-badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  background: #111827;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+#chat-box {
+  display: none;
+  position: fixed;
+  bottom: 88px;
+  right: 20px;
+  width: 330px;
+  max-width: calc(100vw - 32px);
+  height: 430px;
+  max-height: calc(100vh - 120px);
+  background: var(--card-bg);
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 1000;
+  border: 1px solid #f1f5f9;
+}
+
+#chat-box.open {
+  display: flex;
+}
+
+.chat-header {
+  background: var(--primary);
+  color: #fff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chat-header-title {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.chat-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-role-select {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+}
+
+.chat-role-select option {
+  color: #111827;
+  background: #fff;
+}
+
+.chat-icon-btn {
+  background: rgba(255, 255, 255, 0.18);
+  border: none;
+  color: #fff;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-notif-banner {
+  background: #fff0f3;
+  color: #9f1239;
+  font-size: 12px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid #ffe4e6;
+}
+
+.chat-notif-btn {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#chat-messages {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #fff9fa;
+}
+
+.chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.chat-msg {
+  max-width: 80%;
+  padding: 8px 12px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.chat-msg.mine {
+  align-self: flex-end;
+  background: var(--primary);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.chat-msg.theirs {
+  align-self: flex-start;
+  background: #f1f5f9;
+  color: #0f172a;
+  border-bottom-left-radius: 4px;
+}
+
+.chat-meta {
+  font-size: 10.5px;
+  opacity: 0.75;
+  margin-bottom: 2px;
+  display: block;
+}
+
+#chat-form {
+  display: flex;
+  border-top: 1px solid #e2e8f0;
+  background: var(--card-bg);
+}
+
+#chat-input {
+  flex: 1;
+  border: none;
+  padding: 12px;
+  font-size: 14px;
+  outline: none;
+  background: transparent;
+  color: var(--text-color);
+}
+
+#chat-send-btn {
+  border: none;
+  background: var(--primary);
+  color: #fff;
+  padding: 0 16px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+#chat-send-btn:hover {
+  background: var(--primary-hover);
 }
 
 .hidden {
