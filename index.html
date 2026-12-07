@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ff4b6e">
   <title>Notre Rendez-vous du Dimanche</title>
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
   <style>
     /* Écran de choix avant d'entrer */
@@ -355,17 +357,17 @@
       <h2>Votre contribution cette semaine</h2>
       <div class="upload-buttons">
         <label class="btn-upload Partner1">
-          📷 Photo de <span class="label-p1">[Toi]</span>
+          📷 Photo de <span class="label-p1">Wael</span>
           <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner1')">
         </label>
         <label class="btn-upload Partner2">
-          📷 Photo de <span class="label-p2">[Elle]</span>
+          📷 Photo de <span class="label-p2">Naelle</span>
           <input type="file" accept="image/*" onchange="uploadPhoto(event, 'partner2')">
         </label>
       </div>
       <div class="status-tracker">
-        <span id="badge-p1" class="badge missing"><span class="label-p1">[Toi]</span> : En attente</span>
-        <span id="badge-p2" class="badge missing"><span class="label-p2">[Elle]</span> : En attente</span>
+        <span id="badge-p1" class="badge missing"><span class="label-p1">Wael</span> : En attente</span>
+        <span id="badge-p2" class="badge missing"><span class="label-p2">Naelle</span> : En attente</span>
       </div>
     </section>
 
@@ -375,7 +377,7 @@
           <img id="img-p1" src="" alt="Photo 1" class="blurred hidden">
           <div id="overlay-p1" class="overlay">En attente de la photo...</div>
         </div>
-        <p class="card-label">Photo de <span class="label-p1">[Toi]</span></p>
+        <p class="card-label">Photo de <span class="label-p1">Wael</span></p>
         <button id="delete-p1" class="btn-delete hidden" onclick="deletePhoto('partner1')">🗑️ Changer la photo</button>
       </div>
 
@@ -384,7 +386,7 @@
           <img id="img-p2" src="" alt="Photo 2" class="blurred hidden">
           <div id="overlay-p2" class="overlay">En attente de la photo...</div>
         </div>
-        <p class="card-label">Photo de <span class="label-p2">[Elle]</span></p>
+        <p class="card-label">Photo de <span class="label-p2">Naelle</span></p>
         <button id="delete-p2" class="btn-delete hidden" onclick="deletePhoto('partner2')">🗑️ Changer la photo</button>
       </div>
     </section>
@@ -411,7 +413,7 @@
     </div>
 
     <div id="chat-page-notif-bar" class="chat-page-notif-bar">
-      <span>Activer les notifications pour être prévenu des nouveaux messages ?</span>
+      <span>Activer les alertes ? (iPhone : Safari > Partager > Sur l'écran d'accueil)</span>
       <button type="button" class="chat-page-notif-btn" onclick="requestChatNotifications()">Activer</button>
     </div>
 
@@ -440,9 +442,8 @@
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 
   <script>
-    // Personnalise ici vos prénoms ou surnoms :
     const PARTNER_1_NAME = "Wael";
-    const PARTNER_2_NAME = "Elle";
+    const PARTNER_2_NAME = "Naelle";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDGgPS_9oem4QBBVDSNm6qWj1GHflgDQms",
@@ -745,8 +746,12 @@
     let knownMessageIds = new Set();
     let cachedChatDocs = [];
 
+    function canUseNotifications() {
+      return typeof window.Notification === 'function';
+    }
+
     function updateNotifBar() {
-      if (!('Notification' in window) || Notification.permission === 'granted') {
+      if (!canUseNotifications() || Notification.permission === 'granted') {
         notifBarEl.classList.add('hidden');
       } else {
         notifBarEl.classList.remove('hidden');
@@ -800,8 +805,8 @@
     }
 
     async function requestChatNotifications() {
-      if (!('Notification' in window)) {
-        alert("Les notifications ne sont pas supportées sur ce navigateur.");
+      if (!canUseNotifications()) {
+        alert("Sur iPhone, ouvre le site dans Safari, appuie sur Partager > Sur l'écran d'accueil, puis rouvre l'icône Us ♡.");
         return;
       }
       const permission = await Notification.requestPermission();
@@ -817,7 +822,7 @@
         unreadMessagesCount += 1;
         updateUnreadBadge();
       }
-      if ('Notification' in window && Notification.permission === 'granted' && (document.hidden || !isChatPageOpen)) {
+      if (canUseNotifications() && Notification.permission === 'granted' && (document.hidden || !isChatPageOpen)) {
         new Notification(`Message de ${senderName}`, { body: text });
       }
     }
