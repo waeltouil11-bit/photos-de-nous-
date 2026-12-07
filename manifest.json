@@ -1,0 +1,8 @@
+{
+  "name": "Notre Rendez-vous du Dimanche",
+  "short_name": "Us ♡",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f8f9fa",
+  "theme_color": "#ff4b6e"
+}
