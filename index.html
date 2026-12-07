@@ -121,4 +121,370 @@
       gap: 8px;
     }
 
-    .tab-
+    .tab-btn {
+      padding: 10px;
+      font-weight: 600;
+      border-radius: 14px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-item {
+      background: rgba(148, 163, 184, 0.1);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .photo-item img {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+    }
+
+    .photo-meta {
+      padding: 8px 10px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .messages {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .msg {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(236, 72, 153, 0.12);
+      max-width: 85%;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .msg-author {
+      font-size: 0.72rem;
+      opacity: 0.75;
+      margin-bottom: 2px;
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"],
+    input[type="file"] {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: transparent;
+      color: var(--text-color);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="icon.jpg.JPG" alt="Us ♡" />
+        <span>Us ♡</span>
+      </div>
+
+      <div class="controls">
+        <button id="whoBtn" class="who-pill" type="button">Moi : Wael</button>
+        <button id="bgBtn" class="bg-picker-btn" type="button">Fond</button>
+        <input id="bgInput" type="file" accept="image/*" class="hidden" />
+        <button id="themeBtn" class="theme-toggle-btn" type="button">Mode sombre</button>
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button id="tabPhotos" class="tab-btn active" type="button">Photos</button>
+      <button id="tabChat" class="tab-btn" type="button">Chat</button>
+    </div>
+
+    <section id="photosSection" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div>
+          <h2>Album de la semaine</h2>
+          <p id="weekLabel" class="muted"></p>
+        </div>
+        <label class="bg-picker-btn" style="cursor:pointer;">
+          + Ajouter une photo
+          <input id="photoInput" type="file" accept="image/*" class="hidden" />
+        </label>
+      </div>
+      <div id="photoGrid" class="photo-grid">
+        <p class="muted">Aucune photo chargée pour l'instant.</p>
+      </div>
+    </section>
+
+    <section id="chatSection" class="card hidden">
+      <h2>Messages</h2>
+      <div id="messagesList" class="messages">
+        <p class="muted">Aucun message pour l'instant.</p>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" placeholder="Écrire un message..." autocomplete="off" required />
+        <button class="primary" type="submit">Envoyer</button>
+      </form>
+    </section>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // Remplace ces valeurs par ta configuration Firebase si tu veux la synchro entre vos deux téléphones
+    const firebaseConfig = {
+      apiKey: "TON_API_KEY",
+      authDomain: "TON_PROJECT_ID.firebaseapp.com",
+      projectId: "TON_PROJECT_ID",
+      storageBucket: "TON_PROJECT_ID.appspot.com",
+      messagingSenderId: "TON_SENDER_ID",
+      appId: "TON_APP_ID"
+    };
+
+    let db = null;
+    try {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    } catch (e) {
+      console.warn("Firebase non configuré :", e);
+    }
+
+    const themeBtn = document.getElementById("themeBtn");
+    if (localStorage.getItem("us_dark_mode") === "1") {
+      document.body.classList.add("dark-mode");
+      themeBtn.textContent = "Mode clair";
+    }
+    themeBtn.addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+      const isDark = document.body.classList.contains("dark-mode");
+      localStorage.setItem("us_dark_mode", isDark ? "1" : "0");
+      themeBtn.textContent = isDark ? "Mode clair" : "Mode sombre";
+    });
+
+    const whoBtn = document.getElementById("whoBtn");
+    let currentUser = localStorage.getItem("us_current_user") || "Wael";
+    whoBtn.textContent = `Moi : ${currentUser}`;
+    whoBtn.addEventListener("click", () => {
+      currentUser = currentUser === "Wael" ? "Naelle" : "Wael";
+      localStorage.setItem("us_current_user", currentUser);
+      whoBtn.textContent = `Moi : ${currentUser}`;
+    });
+
+    const bgBtn = document.getElementById("bgBtn");
+    const bgInput = document.getElementById("bgInput");
+    const savedBg = localStorage.getItem("us_custom_bg");
+    if (savedBg) {
+      document.body.style.backgroundImage = `url("${savedBg}")`;
+    }
+    bgBtn.addEventListener("click", () => bgInput.click());
+    bgInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        document.body.style.backgroundImage = `url("${dataUrl}")`;
+        try {
+          localStorage.setItem("us_custom_bg", dataUrl);
+        } catch (_) {}
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const tabPhotos = document.getElementById("tabPhotos");
+    const tabChat = document.getElementById("tabChat");
+    const photosSection = document.getElementById("photosSection");
+    const chatSection = document.getElementById("chatSection");
+
+    tabPhotos.addEventListener("click", () => {
+      tabPhotos.classList.add("active");
+      tabChat.classList.remove("active");
+      photosSection.classList.remove("hidden");
+      chatSection.classList.add("hidden");
+    });
+
+    tabChat.addEventListener("click", () => {
+      tabChat.classList.add("active");
+      tabPhotos.classList.remove("active");
+      chatSection.classList.remove("hidden");
+      photosSection.classList.add("hidden");
+    });
+
+    const now = new Date();
+    const firstJan = new Date(now.getFullYear(), 0, 1);
+    const weekNum = Math.ceil(((now - firstJan) / 86400000 + firstJan.getDay() + 1) / 7);
+    const weekKey = `${now.getFullYear()}-W${String(weekNum).padStart(2, "0")}`;
+    document.getElementById("weekLabel").textContent = `Semaine ${weekNum} (${now.getFullYear()})`;
+
+    const photoInput = document.getElementById("photoInput");
+    const photoGrid = document.getElementById("photoGrid");
+    const localPhotosKey = `us_photos_${weekKey}`;
+
+    function renderPhotos(items) {
+      if (!items.length) {
+        photoGrid.innerHTML = `<p class="muted">Aucune photo pour cette semaine.</p>`;
+        return;
+      }
+      photoGrid.innerHTML = items
+        .map(
+          (p) => `
+          <div class="photo-item">
+            <img src="${p.imageData}" alt="Photo de ${p.author || ""}" />
+            <div class="photo-meta">
+              <span>${p.author || ""}</span>
+            </div>
+          </div>`
+        )
+        .join("");
+    }
+
+    if (db) {
+      const qPhotos = query(collection(db, "weeks", weekKey, "photos"), orderBy("createdAt", "desc"));
+      onSnapshot(qPhotos, (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderPhotos(list);
+      });
+    } else {
+      renderPhotos(JSON.parse(localStorage.getItem(localPhotosKey) || "[]"));
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const photoObj = {
+          imageData: reader.result,
+          author: currentUser,
+          createdAt: Date.now()
+        };
+        if (db) {
+          await addDoc(collection(db, "weeks", weekKey, "photos"), {
+            ...photoObj,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          const current = JSON.parse(localStorage.getItem(localPhotosKey) || "[]");
+          current.unshift(photoObj);
+          localStorage.setItem(localPhotosKey, JSON.stringify(current));
+          renderPhotos(current);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const messagesList = document.getElementById("messagesList");
+    const localChatKey = "us_chat_messages";
+
+    function renderMessages(msgs) {
+      if (!msgs.length) {
+        messagesList.innerHTML = `<p class="muted">Aucun message pour l'instant.</p>`;
+        return;
+      }
+      messagesList.innerHTML = msgs
+        .map((m) => {
+          const isMine = m.author === currentUser;
+          return `
+            <div class="msg ${isMine ? "mine" : ""}">
+              <div class="msg-author">${m.author || ""}</div>
+              <div>${m.text}</div>
+            </div>`;
+        })
+        .join("");
+      messagesList.scrollTop = messagesList.scrollHeight;
+    }
+
+    if (db) {
+      const qChat = query(collection(db, "messages"), orderBy("createdAt", "asc"));
+      onSnapshot(qChat, (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        renderMessages(list);
+      });
+    } else {
+      renderMessages(JSON.parse(localStorage.getItem(localChatKey) || "[]"));
+    }
+
+    chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      chatInput.value = "";
+
+      const msgObj = {
+        text,
+        author: currentUser,
+        createdAt: Date.now()
+      };
+
+      if (db) {
+        await addDoc(collection(db, "messages"), {
+          ...msgObj,
+          createdAt: serverTimestamp()
+        });
+      } else {
+        const current = JSON.parse(localStorage.getItem(localChatKey) || "[]");
+        current.push(msgObj);
+        localStorage.setItem(localChatKey, JSON.stringify(current));
+        renderMessages(current);
+      }
+    });
+  </script>
+</body>
+</html>
