@@ -1,13 +1,16 @@
 {
-  "name": "Notre Rendez-vous du Dimanche",
+  "name": "Us ♡",
   "short_name": "Us ♡",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f8f9fa",
-  "theme_color": "#ff4b6e",
   "icons": [
     {
-      "src": "icon.jpg",
+      "src": "icon.jpg.JPG",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "icon.jpg.JPG",
       "sizes": "512x512",
       "type": "image/jpeg"
     }
